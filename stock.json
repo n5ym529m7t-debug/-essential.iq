@@ -1,11 +1,11 @@
 [
   {
     "name": "Set 1",
-    "inStock": false
+    "inStock": true
   },
   {
     "name": "Set 2",
-    "inStock": true
+    "inStock": false
   },
   {
     "name": "Set 3",
