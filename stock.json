@@ -4,15 +4,15 @@
     "inStock": false
   },
   {
-    "name": "Set 2",
+    "name": "Light grey",
     "inStock": false
   },
   {
-    "name": "Set 3",
+    "name": "Grey",
     "inStock": true
   },
   {
-    "name": "Set 4",
+    "name": "Black",
     "inStock": true
   }
 ]
