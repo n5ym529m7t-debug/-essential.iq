@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Essential IQ stock</title>
+<style>
+:root{--bg:#e9e6df;--card:#fbfaf7;--ink:#2b2a27;--line:#cfcac0;--in:#3f6b4a;--out:#9b3d32;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1c1a;--card:#292825;--ink:#eeebe4;--line:#47443e;color-scheme:dark}}
+body{margin:0;padding:24px 16px;background:var(--bg);color:var(--ink);font-family:Helvetica,Arial,sans-serif}
+main{max-width:420px;margin:auto}
+h1{font-size:28px;letter-spacing:-.02em}
+input,button{font:inherit;font-size:16px;border-radius:6px;border:1px solid var(--line);padding:12px;background:var(--card);color:var(--ink)}
+input{width:100%;box-sizing:border-box}
+button{cursor:pointer}
+.row{display:flex;gap:8px;margin:10px 0}
+.row input{flex:1;min-width:0}
+.row button{width:130px;color:#fff;border:0;background:var(--in)}
+.row button.out{background:var(--out)}
+.wide{width:100%;margin-top:10px;font-weight:bold}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Essential IQ stock</h1>
+<div id="login">
+  <input id="key" type="password" placeholder="Paste your key">
+  <button class="wide" id="open">Open</button>
+</div>
+<div id="panel" hidden>
+  <div id="list"></div>
+  <button class="wide" id="save">Save changes</button>
+  <button class="wide" id="logout">Forget my key</button>
+</div>
+<p id="msg" role="status"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const owner = location.hostname.split('.')[0];
+const repo = location.pathname.split('/')[1];
+const url = `https://api.github.com/repos/${owner}/${repo}/contents/stock.json`;
+let key = '', sha = '', items = [];
+try { key = localStorage.getItem('eiqKey') || ''; } catch (e) {}
+
+async function api(options = {}) {
+  const res = await fetch(url, { ...options, cache: 'no-store',
+    headers: { Authorization: 'Bearer ' + key, Accept: 'application/vnd.github+json' } });
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+}
+
+function draw() {
+  $('list').innerHTML = '';
+  items.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const name = document.createElement('input');
+    name.value = item.name;
+    name.oninput = () => item.name = name.value;
+    const btn = document.createElement('button');
+    const paint = () => {
+      btn.textContent = item.inStock ? 'In stock' : 'Out of stock';
+      btn.className = item.inStock ? '' : 'out';
+    };
+    btn.onclick = () => { item.inStock = !item.inStock; paint(); $('msg').textContent = 'Not saved yet'; };
+    paint();
+    row.append(name, btn);
+    $('list').append(row);
+  });
+}
+
+async function load() {
+  $('msg').textContent = 'Loading…';
+  try {
+    const file = await api();
+    sha = file.sha;
+    items = JSON.parse(decodeURIComponent(escape(atob(file.content.replace(/\n/g, '')))));
+    try { localStorage.setItem('eiqKey', key); } catch (e) {}
+    $('login').hidden = true;
+    $('panel').hidden = false;
+    $('msg').textContent = '';
+    draw();
+  } catch (e) {
+    $('msg').textContent = 'Could not open (' + e.message + '). Check your key, and that stock.json is uploaded.';
+  }
+}
+
+$('open').onclick = () => { key = $('key').value.trim(); load(); };
+$('save').onclick = async () => {
+  $('msg').textContent = 'Saving…';
+  try {
+    const content = btoa(unescape(encodeURIComponent(JSON.stringify(items, null, 2))));
+    const out = await api({ method: 'PUT', body: JSON.stringify({ message: 'Update stock', content, sha }) });
+    sha = out.content.sha;
+    $('msg').textContent = 'Saved. The site updates in a minute or two.';
+  } catch (e) {
+    $('msg').textContent = 'Not saved (' + e.message + '). Check the key has write access, then reload.';
+  }
+};
+$('logout').onclick = () => {
+  try { localStorage.removeItem('eiqKey'); } catch (e) {}
+  location.reload();
+};
+if (key) load();
+</script>
+</body>
+</html>
