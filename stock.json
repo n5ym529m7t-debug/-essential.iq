@@ -1,6 +1,18 @@
 [
-  {"name": "Set 1", "inStock": true},
-  {"name": "Set 2", "inStock": true},
-  {"name": "Set 3", "inStock": true},
-  {"name": "Set 4", "inStock": true}
+  {
+    "name": "Set 1",
+    "inStock": false
+  },
+  {
+    "name": "Set 2",
+    "inStock": true
+  },
+  {
+    "name": "Set 3",
+    "inStock": true
+  },
+  {
+    "name": "Set 4",
+    "inStock": true
+  }
 ]
