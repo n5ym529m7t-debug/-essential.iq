@@ -5,14 +5,14 @@
   },
   {
     "name": "Set 2",
-    "inStock": true
+    "inStock": false
   },
   {
     "name": "Set 3",
-    "inStock": true
+    "inStock": false
   },
   {
     "name": "Set 4",
-    "inStock": true
+    "inStock": false
   }
 ]
